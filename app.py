@@ -37,7 +37,9 @@ def get_api_key():
     # Tentar primeiro dos secrets do Streamlit
     try:
         if "GROQ_API_KEY" in st.secrets:
-            return st.secrets["GROQ_API_KEY"]
+            api_key = st.secrets["GROQ_API_KEY"]
+            os.environ["GROQ_API_KEY"] = api_key  # Definir também como variável de ambiente
+            return api_key
     except:
         pass
     
@@ -147,8 +149,7 @@ def main():
                 
                 # Inicializar o agente
                 llm = ChatGroq(
-                    groq_api_key=groq_api_key,
-                    model_name="gemma2-9b-it", 
+                    model="gemma2-9b-it", 
                     temperature=0
                 )
                 
