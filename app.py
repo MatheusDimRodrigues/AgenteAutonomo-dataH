@@ -32,6 +32,22 @@ sns.set_palette("husl")
 # Carregar variáveis de ambiente
 load_dotenv()
 
+def get_api_key():
+    """Função para obter a chave da API de diferentes fontes"""
+    # Tentar primeiro dos secrets do Streamlit
+    try:
+        if "GROQ_API_KEY" in st.secrets:
+            return st.secrets["GROQ_API_KEY"]
+    except:
+        pass
+    
+    # Tentar das variáveis de ambiente (para desenvolvimento local)
+    api_key = os.getenv("GROQ_API_KEY")
+    if api_key:
+        return api_key
+    
+    return None
+
 def main():
     st.set_page_config(page_title="Agente de Análise de CSV", layout="wide")
     st.title("🤖 Agente de Análise de CSV")
@@ -53,14 +69,19 @@ def main():
     with st.sidebar:
         st.header("Configurações")
         
-        # Buscar chave da API Groq do arquivo .env
-        groq_api_key = os.getenv("GROQ_API_KEY")
+        # Buscar chave da API Groq dos secrets ou .env
+        groq_api_key = get_api_key()
         
         if groq_api_key:
-            st.success("✅ Chave API carregada do .env")
+            # Determinar a origem da chave
+            if "GROQ_API_KEY" in st.secrets:
+                st.success("✅ Chave API carregada dos Secrets do Streamlit")
+            else:
+                st.success("✅ Chave API carregada do arquivo .env (desenvolvimento local)")
         else:
-            st.error("❌ Chave API não encontrada no arquivo .env")
-            st.info("💡 Certifique-se de que o arquivo .env contém: GROQ_API_KEY='sua_chave'")
+            st.error("❌ Chave API não encontrada")
+            st.info("💡 Para deploy: Configure GROQ_API_KEY nos Secrets do Streamlit")
+            st.info("💡 Para desenvolvimento local: Certifique-se de que o arquivo .env contém: GROQ_API_KEY='sua_chave'")
         
         uploaded_file = st.file_uploader("Selecione um arquivo CSV", type="csv")
 
@@ -165,8 +186,9 @@ Sempre explique seus cálculos e raciocínios.
             except Exception as e:
                 st.error(f"Erro ao carregar o arquivo ou inicializar o agente: {e}")
         elif not groq_api_key:
-            st.warning("⚠️ Chave da API Groq não encontrada no arquivo .env")
-            st.info("💡 Verifique se o arquivo .env contém: GROQ_API_KEY='sua_chave'")
+            st.warning("⚠️ Chave da API Groq não encontrada")
+            st.info("💡 Para deploy: Configure GROQ_API_KEY nos Secrets do Streamlit")
+            st.info("💡 Para desenvolvimento local: Verifique se o arquivo .env contém: GROQ_API_KEY='sua_chave'")
 
 
     # Seção de Análises Automáticas
