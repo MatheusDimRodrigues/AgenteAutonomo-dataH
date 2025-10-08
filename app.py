@@ -146,7 +146,11 @@ def main():
                 os.remove(temp_file_path)
                 
                 # Inicializar o agente
-                llm = ChatGroq(model_name="gemma2-9b-it", temperature=0)
+                llm = ChatGroq(
+                    groq_api_key=groq_api_key,
+                    model_name="gemma2-9b-it", 
+                    temperature=0
+                )
                 
                 st.session_state.agent = create_pandas_dataframe_agent(
                     llm,
